@@ -13,6 +13,8 @@ import { type AggregateOperations } from 'twenty-shared/types';
 import { Repository } from 'typeorm';
 
 import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/find-records-tool-default-limit.constant';
+import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
 import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
 import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
@@ -120,7 +122,13 @@ export class DatabaseToolProvider implements ToolProvider {
 
     switch (executionRef.operation) {
       case 'find_many': {
-        const { limit, offset, orderBy, select, filter } = args;
+        const {
+          limit = FIND_RECORDS_TOOL_DEFAULT_LIMIT,
+          offset,
+          orderBy,
+          select,
+          filter,
+        } = args;
 
         return this.findRecordsService.execute({
           objectName: executionRef.objectNameSingular,
@@ -280,7 +288,7 @@ export class DatabaseToolProvider implements ToolProvider {
           groupBy,
           aggregateOperation,
           aggregateFieldName,
-          limit: groupByLimit,
+          limit: groupByLimit = GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT,
           orderBy: groupByOrderBy,
           filter: groupByFilter,
         } = args;
