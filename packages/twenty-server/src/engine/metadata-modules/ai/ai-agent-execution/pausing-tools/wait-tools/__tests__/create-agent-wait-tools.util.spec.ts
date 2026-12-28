@@ -90,6 +90,25 @@ describe('createAgentWaitTools', () => {
       expect(delegation.startRun).toHaveBeenCalledTimes(1);
     });
 
+    it('reserves the wait while a delegated run is starting', async () => {
+      const delegation = buildDelegation();
+      const tools = createAgentWaitTools({ delegation });
+
+      const [first, second] = await Promise.all([
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Research' }),
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Analyze' }),
+      ]);
+
+      expect(delegation.startRun).toHaveBeenCalledTimes(1);
+      expect(first).toMatchObject({
+        result: { status: 'pending', wait: { type: 'RUN', runId: 'run-id' } },
+      });
+      expect(second).toMatchObject({
+        success: false,
+        error: expect.stringContaining('Only one wait can be active'),
+      });
+    });
+
     it('names the conversation to continue when given a key', async () => {
       const delegation = buildDelegation();
 

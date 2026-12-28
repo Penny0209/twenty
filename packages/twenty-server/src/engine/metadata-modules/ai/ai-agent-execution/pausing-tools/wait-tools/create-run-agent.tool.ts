@@ -68,16 +68,18 @@ export const createRunAgentTool = ({
       };
     }
 
+    waitSlot.isTaken = true;
+
     try {
       const { runId, threadId } = await startRun({ agentId, input, thread });
-
-      waitSlot.isTaken = true;
 
       return buildWaitPendingOutput({
         message: `Waiting for the agent to finish in conversation ${threadId}.`,
         wait: { type: 'RUN', runId },
       });
     } catch (error) {
+      waitSlot.isTaken = false;
+
       return {
         success: false,
         error: `The agent could not be started: ${error instanceof Error ? error.message : String(error)}`,
