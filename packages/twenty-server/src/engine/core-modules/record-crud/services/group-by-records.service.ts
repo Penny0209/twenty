@@ -104,26 +104,28 @@ export class GroupByRecordsService {
         ? Math.min(limit, QUERY_MAX_RECORDS)
         : QUERY_MAX_RECORDS;
 
-      const { results } = await this.commonGroupByRunner.execute(
+      const { results: rows } = await this.commonGroupByRunner.execute(
         {
           filter: filter ?? {},
           groupBy,
           orderBy: mappedOrderBy,
           selectedFields,
-          limit: clampedLimit,
+          limit: clampedLimit + 1,
         },
         queryRunnerContext,
       );
 
+      const hasMoreGroups = rows.length > clampedLimit;
+      const results = hasMoreGroups ? rows.slice(0, clampedLimit) : rows;
       const dimensionLabels = groupBy.map(getGroupByDimensionLabel);
+      const summary = `Grouped ${objectName} by ${dimensionLabels.join(', ')}: ${results.length} groups`;
+      const message = hasMoreGroups ? `${summary} (partial results)` : summary;
 
-      this.logger.log(
-        `Grouped ${objectName} by ${dimensionLabels.join(', ')}: ${results.length} groups`,
-      );
+      this.logger.log(message);
 
       return {
         success: true,
-        message: `Grouped ${objectName} by ${dimensionLabels.join(', ')}: ${results.length} groups`,
+        message,
         result: {
           groups: results.map((item) => ({
             dimensions: item.groupByDimensionValues,
@@ -132,6 +134,7 @@ export class GroupByRecordsService {
           dimensionLabels,
           aggregation: aggregateOperation,
           groupCount: results.length,
+          hasMoreGroups,
         },
       };
     } catch (error) {

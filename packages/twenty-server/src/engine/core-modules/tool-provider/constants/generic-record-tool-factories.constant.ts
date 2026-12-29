@@ -221,7 +221,7 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   defineGenericRecordTool({
     name: 'group_records',
     description:
-      'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company".',
+      'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company". If hasMoreGroups is true, the result omits some groups.',
     inputSchema: groupRecordsInputSchema,
   }),
   defineGenericRecordTool({

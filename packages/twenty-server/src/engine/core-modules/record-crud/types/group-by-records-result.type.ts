@@ -5,4 +5,5 @@ export type GroupByRecordsResult = {
   dimensionLabels: string[];
   aggregation: keyof typeof AggregateOperations;
   groupCount: number;
+  hasMoreGroups: boolean;
 };

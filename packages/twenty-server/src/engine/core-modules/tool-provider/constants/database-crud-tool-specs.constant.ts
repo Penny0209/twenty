@@ -54,7 +54,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
-      `Group ${labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". Returns groups with dimension values and aggregate results, ordered by the aggregate value.`,
+      `Group ${labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". Returns groups with dimension values and aggregate results, ordered by the aggregate value. If hasMoreGroups is true, the result omits some groups.`,
     buildInputSchema: ({
       objectMetadata,
       unreadableFieldMetadataIds,
