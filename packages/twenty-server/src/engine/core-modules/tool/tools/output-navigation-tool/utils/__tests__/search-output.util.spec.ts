@@ -183,9 +183,29 @@ describe('searchOutput', () => {
 
     expect(result.totalMatches).toBe(1);
     expect(result.matches[0].match).toContain('…');
+    expect(result.matches[0].context).toBe(result.matches[0].match);
     expect(result.matches[0].match.length).toBeLessThanOrEqual(
       SEARCH_OUTPUT_MAX_MATCH_LENGTH,
     );
+  });
+
+  it('keeps the context window around the original span of a long match', () => {
+    const longMatch = 'z'.repeat(SEARCH_OUTPUT_MAX_MATCH_LENGTH + 200);
+    const content = `abc${longMatch}defzz`;
+
+    const result = searchOutput({
+      content,
+      pattern: 'z+',
+      maxMatches: 2,
+      offset: 0,
+      contextChars: 2,
+    });
+
+    const [first, second] = result.matches;
+
+    expect(first.context).toBe(`…bc${first.match}de…`);
+    expect(second.charOffset).toBe(content.length - 2);
+    expect(second.context).toBe('…efzz');
   });
 
   it('throws for an empty pattern instead of matching everything', () => {

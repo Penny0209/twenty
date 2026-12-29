@@ -54,21 +54,23 @@ const truncateMatch = (match: string): string => {
 const buildContext = ({
   content,
   index,
-  length,
+  matchEnd,
+  matchPreview,
   contextChars,
 }: {
   content: string;
   index: number;
-  length: number;
+  matchEnd: number;
+  matchPreview: string;
   contextChars: number;
 }): string => {
   const start = Math.max(0, index - contextChars);
-  const end = Math.min(content.length, index + length + contextChars);
+  const end = Math.min(content.length, matchEnd + contextChars);
 
   const prefix = start > 0 ? '…' : '';
   const suffix = end < content.length ? '…' : '';
 
-  return `${prefix}${content.slice(start, end)}${suffix}`;
+  return `${prefix}${content.slice(start, index)}${matchPreview}${content.slice(matchEnd, end)}${suffix}`;
 };
 
 const findMatches = ({
@@ -99,13 +101,16 @@ const findMatches = ({
     const matched = execResult[0];
 
     if (totalMatches >= offset && matches.length < cappedMaxMatches) {
+      const matchPreview = truncateMatch(matched);
+
       matches.push({
         charOffset: index,
-        match: truncateMatch(matched),
+        match: matchPreview,
         context: buildContext({
           content,
           index,
-          length: matched.length,
+          matchEnd: index + matched.length,
+          matchPreview,
           contextChars: cappedContextChars,
         }),
       });
